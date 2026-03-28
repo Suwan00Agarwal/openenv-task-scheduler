@@ -1,0 +1,54 @@
+name: task-scheduler-openenv
+description: A real-world task scheduling environment where an AI agent must allocate effort across tasks with durations, deadlines, priorities, and dependencies.
+version: 1.0.0
+
+entrypoint:
+  module: server.app
+  app: app
+
+environment:
+  type: decision-making
+  domain: productivity
+  difficulty_levels:
+    - easy
+    - medium
+    - hard
+
+api:
+  reset: /reset
+  step: /step
+  state: /state
+
+action_space:
+  type: discrete-structured
+  fields:
+    action_type:
+      type: string
+      values: [work, advance, idle]
+    task_id:
+      type: string
+      nullable: true
+    effort:
+      type: integer
+      min: 1
+      max: 3
+
+observation_space:
+  type: structured
+  fields:
+    message: string
+    current_time: integer
+    remaining_tasks: integer
+    completed_tasks: integer
+    available_task_ids: list[string]
+    reward: float
+    done: boolean
+
+reward:
+  objective: Maximize task completion quality while respecting deadlines, priorities, and dependencies.
+  range: unconstrained
+
+termination:
+  conditions:
+    - All tasks completed
+    - Maximum time reached
