@@ -16,5 +16,8 @@ dependencies = [
     "openai"
 ]
 
+[project.scripts]
+openenv-task-scheduler-server = "server.app:main"
+
 [tool.setuptools]
 packages = ["server", "client", "tasks"]

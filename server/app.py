@@ -1,4 +1,5 @@
 from openenv.core.env_server import create_fastapi_app
+import uvicorn
 
 from server.environment import TaskSchedulerEnvironment
 from server.models import SchedulerAction, SchedulerObservation
@@ -16,3 +17,11 @@ app = create_fastapi_app(
     SchedulerAction,
     SchedulerObservation,
 )
+
+
+def main():
+    uvicorn.run("server.app:app", host="0.0.0.0", port=7860)
+
+
+if __name__ == "__main__":
+    main()
