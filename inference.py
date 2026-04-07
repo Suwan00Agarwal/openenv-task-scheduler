@@ -22,8 +22,11 @@ client = OpenAI(
 MAX_STEPS = 50
 
 
-def reset():
-    response = requests.post(f"{ENV_BASE_URL}/reset")
+def reset(difficulty: str):
+    response = requests.post(
+        f"{ENV_BASE_URL}/reset",
+        json={"config": {"difficulty": difficulty}},
+    )
     response.raise_for_status()
     return response.json()
 
@@ -94,13 +97,12 @@ Or:
         return fallback_action(observation)
 
 
-def run():
-    result = reset()
+def run_task(task_name: str):
+    result = reset(task_name)
     observation = result["observation"]
     done = result["done"]
     total_reward = result.get("reward", 0.0)
     steps = 0
-    task_name = "task-scheduler"
 
     print(f"[START] task={task_name}", flush=True)
 
@@ -115,16 +117,25 @@ def run():
         steps += 1
 
         print(
-            f"[STEP] step={steps} reward={reward} done={done}",
+            f"[STEP] task={task_name} step={steps} reward={reward} done={done}",
             flush=True
         )
 
-    final_score = observation.get("score", 0.0)
+    score = observation.get("score", 0.0)
+
+    # Force score to be strictly between 0 and 1 for validator safety
+    epsilon = 0.0001
+    score = max(epsilon, min(score, 1.0 - epsilon))
 
     print(
-        f"[END] task={task_name} score={final_score} steps={steps} total_reward={round(total_reward, 4)}",
+        f"[END] task={task_name} score={round(score, 4)} steps={steps} total_reward={round(total_reward, 4)}",
         flush=True
     )
+
+
+def run():
+    for task_name in ["easy", "medium", "hard"]:
+        run_task(task_name)
 
 
 if __name__ == "__main__":

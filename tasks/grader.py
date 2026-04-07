@@ -2,7 +2,7 @@ def compute_score(state) -> float:
     tasks = state.tasks
 
     if not tasks:
-        return 0.0
+        return 0.0001
 
     total_tasks = len(tasks)
     completed_tasks = sum(1 for task in tasks if task.completed)
@@ -27,4 +27,8 @@ def compute_score(state) -> float:
         + 0.3 * priority_ratio
     )
 
-    return round(min(max(score, 0.0), 1.0), 4)
+    # Force strict open interval (0, 1)
+    epsilon = 0.0001
+    score = max(epsilon, min(score, 1.0 - epsilon))
+
+    return round(score, 4)
