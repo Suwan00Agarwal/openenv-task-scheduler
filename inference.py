@@ -100,6 +100,9 @@ def run():
     done = result["done"]
     total_reward = result.get("reward", 0.0)
     steps = 0
+    task_name = "task-scheduler"
+
+    print(f"[START] task={task_name}", flush=True)
 
     while not done and steps < MAX_STEPS:
         action = get_llm_action(observation)
@@ -107,14 +110,21 @@ def run():
 
         observation = result["observation"]
         done = result["done"]
-        total_reward += result.get("reward", 0.0)
+        reward = result.get("reward", 0.0)
+        total_reward += reward
         steps += 1
 
-    print("Inference completed using LLM")
-    print(f"Steps: {steps}")
-    print(f"Done: {done}")
-    print(f"Final score: {observation.get('score', 0.0)}")
-    print(f"Total reward: {round(total_reward, 4)}")
+        print(
+            f"[STEP] step={steps} reward={reward} done={done}",
+            flush=True
+        )
+
+    final_score = observation.get("score", 0.0)
+
+    print(
+        f"[END] task={task_name} score={final_score} steps={steps} total_reward={round(total_reward, 4)}",
+        flush=True
+    )
 
 
 if __name__ == "__main__":
